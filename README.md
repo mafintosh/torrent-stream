@@ -73,9 +73,24 @@ Create a new engine instance. Options can contain the following
 	],
 	                      // Allows to declare additional custom trackers to use
 	                      // Defaults to empty
+	encryption: 'disabled', // Protocol encryption (MSE/PE) of the peer connections.
+	                      // One of 'disabled', 'enabled' or 'required', see below
+	                      // Defaults to 'disabled'
 	storage: myStorage()  // Use a custom storage backend rather than the default disk-backed one
 }
 ```
+
+##### Encryption
+
+The `encryption` option controls the standard BitTorrent [protocol encryption](https://wiki.vuze.com/w/Message_Stream_Encryption) (MSE/PE)
+
+* `'disabled'` (or `false`) only makes and accepts plaintext connections
+* `'enabled'` (or `true`) tries encryption first and falls back to plaintext if the peer does not support it. Accepts both kinds of incoming connections
+* `'required'` only makes and accepts connections encrypted with RC4. Peers that do not support it are not used
+
+`wire.encrypted` tells whether the connection to a peer is encrypted.
+
+This only covers connections to peers, not trackers or the DHT. It is meant to avoid traffic shaping, and does not provide anonymity or strong confidentiality.
 
 #### `engine.on('ready', fn)`
 

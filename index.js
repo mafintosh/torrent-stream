@@ -1,5 +1,4 @@
 var hat = require('hat')
-var pws = require('peer-wire-swarm')
 var bncode = require('bncode')
 var crypto = require('crypto')
 var bitfield = require('bitfield')
@@ -20,6 +19,7 @@ var bufferFrom = require('buffer-from')
 var blocklist = require('ip-set')
 var exchangeMetadata = require('./lib/exchange-metadata')
 var fileStream = require('./lib/file-stream')
+var pws = require('./lib/swarm')
 
 var MAX_REQUESTS = 5
 var CHOKE_TIMEOUT = 5000
@@ -53,6 +53,13 @@ var toNumber = function (val) {
   return val === true ? 1 : (val || 0)
 }
 
+var toEncryption = function (val) {
+  if (val === undefined || val === null || val === false) return 'disabled'
+  if (val === true) return 'enabled'
+  if (val === 'disabled' || val === 'enabled' || val === 'required') return val
+  throw new Error('encryption must be \'disabled\', \'enabled\' or \'required\'')
+}
+
 var torrentStream = function (link, opts, cb) {
   if (typeof opts === 'function') return torrentStream(link, null, opts)
 
@@ -76,7 +83,11 @@ var torrentStream = function (link, opts, cb) {
   }
 
   var engine = new events.EventEmitter()
-  var swarm = pws(infoHash, opts.id, { size: (opts.connections || opts.size), speed: 10 })
+  var swarm = pws(infoHash, opts.id, {
+    size: (opts.connections || opts.size),
+    speed: 10,
+    encryption: toEncryption(opts.encryption)
+  })
   var torrentPath = path.join(opts.tmp, opts.name, infoHash + '.torrent')
 
   if (cb) engine.on('ready', cb.bind(null, engine))
